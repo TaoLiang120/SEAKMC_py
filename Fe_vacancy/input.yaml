@@ -40,10 +40,14 @@ force_evaluator:
             - displacement equal, displacement
 data:
     atom_style: atomic
-    FileName: Fe2001.dat
-    Relaxed: True
+    FileName: data.vac
+    Relaxed: False
+dynamic_matrix:
+    SNC: True
+    CalPrefactor: True
+    OutDynMat: True
 kinetic_MC:
-    NSteps: 1
+    NSteps: 2
     Temp: 800.0
     AccStyle: NoAcc
 saddle_point:
@@ -53,14 +57,14 @@ active_volume:
     Style: defects
     DCut4PDR: 4.0
     FindDefects:
-        Method: WS
+        Method: CN
         ReferenceData: Fe2000.dat
         atom_style4Ref: atomic
     DActive: 7.7
     DBuffer: 3.0
     DFixed: 10
 spsearch:
-    NSearch: 1
+    NSearch: 2
     SearchBuffer: True
     LocalRelax:
         LocalRelax: True
