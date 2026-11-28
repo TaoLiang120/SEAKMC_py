@@ -22,6 +22,10 @@ class PyLammpsRunner(object):
         self.subprocess = subprocess
         self.dynmat = "dynmat.dat"
         self.input_file = "in.lammps"
+        # State for reusing the neighbor list across small dimer steps
+        self.reuse_nl = self.is_reuse_neighbor_list()
+        self._sps_ready = False
+        self._sps_prev = None
 
         if isinstance(self.sett.potential['Path2Pot'], str):
             self.path_to_pot = self.sett.potential['Path2Pot']
@@ -103,7 +107,30 @@ class PyLammpsRunner(object):
             errormsg = f"Error on initializing PYLAMMPS!"
             errormsg += ("\n" +
                          f"Job - purpose: {purpose} datatype:{type(data)} thiscolor: {thiscolor} nactive:{nactive}!")
+        else:
+            # The first force call of each search is always a full setup.
+            self._sps_ready = self.reuse_nl
+            self._sps_prev = None
         return [total_energy, [], isValid, errormsg]
+
+    def is_reuse_neighbor_list(self):
+        """Whether to reuse the LAMMPS neighbor list across small dimer steps.
+
+        ReuseNeighborList in spsearch/force_evaluator: "Auto" (default) turns it on only for
+        the EAM pair styles eam/alloy and eam/fs; True or False forces it on or off.
+        """
+        try:
+            opt = self.sett.spsearch["force_evaluator"].get("ReuseNeighborList", "Auto")
+        except (AttributeError, KeyError, TypeError):
+            return False
+        if isinstance(opt, bool):
+            return opt
+        if isinstance(opt, str) and opt.upper() == "AUTO":
+            if self.sett.potential["OpenKIM"]["OpenKIM"]:
+                return False
+            pair_style = str(self.sett.potential["pair_style"]).split()
+            return len(pair_style) > 0 and pair_style[0].lower() in ("eam/alloy", "eam/fs")
+        return False
 
     def get_spsearch_forces(self, coords, data, thiscolor, nactive):
         purpose = "SPS"
@@ -111,24 +138,61 @@ class PyLammpsRunner(object):
         isValid = True
         total_energy = 0.0
         forces = []
-        x = coords.flatten()
-        c_float_p = ctypes.POINTER(ctypes.c_double)
-        x_p = x.ctypes.data_as(c_float_p)
+        x = np.ascontiguousarray(coords, dtype=np.float64).reshape(-1, 3)
         try:
-            self.bin.scatter_atoms("x", 1, 3, x_p)
-            self.bin.command("run   0")
-            #encalc = self.bin.extract_compute("av_pe", LMP_STYLE_GLOBAL, LMP_TYPE_SCALAR)
-            total_energy = self.bin.get_thermo("etotal")
-            forces = self.bin.gather_atoms("f", 1, 3)
-            forces = np.ctypeslib.as_array(forces)
+            if self.is_small_step(x):
+                total_energy, forces = self.small_step_forces(x)
+            else:
+                xflat = x.flatten()
+                c_float_p = ctypes.POINTER(ctypes.c_double)
+                x_p = xflat.ctypes.data_as(c_float_p)
+                self.bin.scatter_atoms("x", 1, 3, x_p)
+                self.bin.command("run   0")
+                #encalc = self.bin.extract_compute("av_pe", LMP_STYLE_GLOBAL, LMP_TYPE_SCALAR)
+                total_energy = self.bin.get_thermo("etotal")
+                forces = self.bin.gather_atoms("f", 1, 3)
+                forces = np.ctypeslib.as_array(forces)
+            if self._sps_ready: self._sps_prev = x.copy()
         except:
             isValid = False
+            self._sps_ready = False
+            self._sps_prev = None
             errormsg = f"Error on getting forces from PYLAMMPS!"
             errormsg += ("\n" +
                          f"Job - purpose: {purpose} datatype:{type(data)} thiscolor: {thiscolor} nactive:{nactive}!")
         return [total_energy, forces, isValid, errormsg]
 
+    def is_small_step(self, x):
+        """A small step: neighbor-list reuse is on, the previous call of this search is known,
+        no coordinate moved by more than MaxDisp4ReuseNL since then, and LAMMPS runs on one rank."""
+        if not self._sps_ready or self._sps_prev is None or self._sps_prev.shape != x.shape:
+            return False
+        if self.bin.extract_setting("world_size") != 1:
+            return False
+        maxdisp = self.sett.spsearch["force_evaluator"].get("MaxDisp4ReuseNL", 0.25)
+        return np.max(np.absolute(x - self._sps_prev)) <= maxdisp
+
+    def small_step_forces(self, x):
+        """Move the atoms by their displacement since the previous call, written in place
+        through the LAMMPS position pointer, then run one step without setup. LAMMPS keeps the
+        neighbor list and rebuilds it only when its own check (neigh_modify check yes) asks."""
+        disp = x - self._sps_prev
+        nlocal = self.bin.extract_global("nlocal")
+        tags = self.bin.numpy.extract_atom("id")[:nlocal]
+        xlocal = self.bin.numpy.extract_atom("x")[:nlocal]
+        xlocal += disp[tags - 1]
+        self.bin.command("run 1 pre no post no")
+        total_energy = self.bin.get_thermo("etotal")
+        # atoms may be reordered on a neighbor-list rebuild, so map forces by atom ID again
+        nlocal = self.bin.extract_global("nlocal")
+        tags = self.bin.numpy.extract_atom("id")[:nlocal]
+        forces = np.empty_like(x)
+        forces[tags - 1] = self.bin.numpy.extract_atom("f")[:nlocal]
+        return total_energy, forces.ravel()
+
     def execute_runner(self, rinputs):
+        self._sps_ready = False
+        self._sps_prev = None
         try:
             self.bin.command("clear")
             self.bin.file(self.relative_path + "/" + self.input_file)
@@ -189,6 +253,8 @@ class PyLammpsRunner(object):
         elif purpose == "SPS":
             if isinstance(self.sett.spsearch["force_evaluator"]["Rinput"], str):
                 rinputs = self.modify_input_script(self.sett.spsearch["force_evaluator"]["Rinput"], thiscolor, nactive)
+                # small steps rely on LAMMPS checking the neighbor list every step
+                if self.reuse_nl: rinputs.append("neigh_modify every 1 delay 0 check yes")
             else:
                 rinputs = self.get_default_inputs(purpose, data, thiscolor, nactive)
         elif purpose == "SPSOPT" or purpose == "SPSRELAX":
@@ -295,6 +361,9 @@ class PyLammpsRunner(object):
             if self.sett.spsearch["FixTypes_dict"] is not None:
                 lines = get_fixtypes_lines(lines, self.sett.spsearch["FixTypes_dict"])
             lines.append("fix          freeze gfixed setforce 0.0 0.0 0.0")
+            if self.reuse_nl:
+                lines.append("neighbor     %f bin" % (self.sett.spsearch["force_evaluator"].get("Skin4ReuseNL", 0.5)))
+                lines.append("thermo_style custom step etotal")
             lines.append("run    0")
             #lines.append("print   etotal=$(pe+ke)")
 

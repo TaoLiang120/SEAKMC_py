@@ -646,6 +646,11 @@ class Settings:
         spsearch_force_evaluator["RinputOpt"] = False
         spsearch_force_evaluator["Rinput"] = False
         spsearch_force_evaluator["RinputDM"] = False
+        # Reuse the LAMMPS neighbor list across small dimer steps (pylammps only).
+        # "Auto": on for eam/alloy and eam/fs; True/False: force on/off.
+        spsearch_force_evaluator["ReuseNeighborList"] = "Auto"
+        spsearch_force_evaluator["Skin4ReuseNL"] = 0.5
+        spsearch_force_evaluator["MaxDisp4ReuseNL"] = 0.25
 
         LocalRelax = {"LocalRelax": True, "InitTemp4Opt": 0.0, "TargetTemp4NVT": 5.0, "NVTSteps4Opt": 1000}
         Preloading = {"Preload": False, "LoadPath": False, "Ratio4DispLoad": 0.8, "SortDisps": False, "Method": "Files",
