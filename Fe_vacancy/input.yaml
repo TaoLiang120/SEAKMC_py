@@ -40,14 +40,14 @@ force_evaluator:
             - displacement equal, displacement
 data:
     atom_style: atomic
-    FileName: Fe2001.dat
+    FileName: vac_relaxed.dat
     Relaxed: True
 dynamic_matrix:
     SNC: False
     CalPrefactor: False
     OutDynMat: False
 kinetic_MC:
-    NSteps: 2
+    NSteps: 1
     Temp: 800.0
     AccStyle: NoAcc
 saddle_point:
@@ -57,14 +57,35 @@ active_volume:
     Style: defects
     DCut4PDR: 4.0
     FindDefects:
-        Method: WS
+        Method: CN
         ReferenceData: Fe2000.dat
         atom_style4Ref: atomic
     DActive: 7.7
     DBuffer: 3.0
     DFixed: 10
+    Overlapping: False
 spsearch:
-    NSearch: 2
-    SearchBuffer: True
+    NSearch: 4
+    SearchBuffer: False
+    TrialStepsize: 0.015
+    MaxStepsize: 0.05
+    FConv: 1.0e-4
+    MinStepsize: 0.01
+    TrialStepsizeFine: 0.004
+    MaxStepsizeFine: 0.01
+    MinStepsizeFine: 0.01
+    DecayStyle: fixed
+    DecaySteps: 20
+    DecayRate: 0.5
+    Stepsize4negDC: 0.03
+    ShowIterationResults: True
+    Inteval4ShowIterationResults: 5
+    ShowVN4ShowIterationResults: False
+    ShowCoords4ShowIterationResults: False
+    OutForces4IterationResults: False
+    OutFix4IterationResults: False
+    CheckAng: False
+    AngCut: 2.0
+    CheckAngSteps: 50
     LocalRelax:
         LocalRelax: True

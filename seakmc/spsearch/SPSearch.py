@@ -562,6 +562,22 @@ class Dimer(SPSearch):
                 self.TSTEPM = (self.sett.spsearch["MaxStepsize"] * drate + self.sett.spsearch["MinStepsize"] *
                                self.sett.spsearch["RatioStepsize"])
 
+        # Convergence stage (negative dimer curvature): use Stepsize4negDC as the max step size and
+        # Stepsize4negDC / RatioStepsize as the trial step size, in every DecayStyle and also in fine-tuning
+        # search, so the decay and the fine step sizes only apply to the elevation stage.
+        s4n = self.sett.spsearch["Stepsize4negDC"]
+        if self.ROCURV < 0.0:
+            self.TSTEPM = s4n
+            self.TSTEPF = s4n / self.sett.spsearch["RatioStepsize"]
+        elif self.FineStep:
+            # back to positive curvature: restore the fine step sizes (fine search is always fixed)
+            self.TSTEPF = self.sett.spsearch["TrialStepsizeFine"]
+            self.TSTEPM = self.sett.spsearch["MaxStepsizeFine"]
+        elif self.DECAYSTYLE[0:3].upper() == "FIX":
+            # back to positive curvature: restore the fixed step sizes
+            self.TSTEPF = self.sett.spsearch["TrialStepsize"]
+            self.TSTEPM = self.sett.spsearch["MaxStepsize"]
+
     def move_atoms_to_predisp(self):
         self.X0 = np.copy(self.XACT)
         ndiff = self.X0.shape[1] - self.pre_disps.shape[1]
@@ -880,6 +896,18 @@ class Dimer(SPSearch):
                     TSTEPC = TSTEPC - 0.5 * self.TSTEPF
 
             self.XC = self.XC + self.TU * TSTEPC
+
+            # Perpendicular relaxation at positive curvature (elevation stage): also move along the force
+            # perpendicular to the dimer, dX = PerpRelax4posDC * F_perp, capped at the max step size, so that
+            # the dimer climbs along the valley floor instead of far up the potential energy surface.
+            beta = self.sett.spsearch.get("PerpRelax4posDC", False)
+            if (isinstance(beta, (int, float)) and not isinstance(beta, bool) and beta > 0
+                    and self.ROCURV > 0.0 and not self.TR_HOR):
+                dperp = beta * (self.F0 - np.multiply(self.VN, mats_sum_mul(self.F0, self.VN)))
+                dmag = mat_mag(dperp)
+                if dmag > self.TSTEPM:
+                    dperp = dperp * (self.TSTEPM / dmag)
+                self.XC = self.XC + dperp
 
             '''
             print("DIMER TRANSLATE TR_FWD=F")

@@ -1,2 +1,0 @@
-,idav,idsps,type,iters,ntrans,emax,barrier,prefactor,ebias,dtot,dmag,dmax,dsum,adsum,nad,dtotfs,dmagfs,dmaxfs,dsumfs,adsumfs,nadfs,dtotfi,dmagfi,dmaxfi,dsumfi,adsumfi,nadfi,isConnect,reason
-0,1,0,1,101,44,0.568,0.091,95.638,-0.548,1.49,0.418,0.379,0.523,1.429,15,2.938,0.846,0.784,0.469,2.751,17,3.276,1.215,1.163,0.992,3.09,11,1,Dup

@@ -1,5 +1,5 @@
 system:
-    Inteval4ShowProgress: 10
+    Interval4ShowProgress: 10
     Restart:
         LoadRestart: True
         LoadFile: False
@@ -10,6 +10,8 @@ system:
     significant_figures: 6
     float_precision: 3
     VerySmallNumber: 1.0e-20
+    angle_tolerance: 5.0
+    Tolerance: 0.1
 potential:
     species:
         - Fe
@@ -74,8 +76,10 @@ force_evaluator:
         - None
     ImportValue4RinputOpt: False
     Keys4ImportValue4RinputOpt:
-        - Timestep, time_step
+        - Timestep equal, time_step
     GPU: None
+    Master_Slave4ReCal: False
+    OutFileHeaders: []
 data:
     atom_style: atomic
     FileName: data.small.dat
@@ -88,6 +92,7 @@ data:
     boundary: "p p p"
     dimensions: 3
     units: metal
+    dimension: 3
 kinetic_MC:
     NSteps: 1
     Temp: 800
@@ -115,6 +120,7 @@ defect_bank:
     FileHeader: DB
     OutIndex: True
     Scaling: 1.0
+    UseSymm: False
 dynamic_matrix:
     SNC: False
     CalPrefactor: False
@@ -214,6 +220,8 @@ saddle_point:
         MagCut4Type: 0.05
         EnCut4Type: 0.05
         LenCut4Type: 0.05
+        AngCut4GSP: 10.0
+        R2Dmax4Tol: 0.1
 active_volume:
     Style: defects
     NPredef: 0
@@ -240,6 +248,7 @@ active_volume:
           DCut4Def: 0.1
           Defects: required entry for custom Method
             - x, y, z cartesian coordinates
+          MolIDCap: NA
     DActive: cutdefectmax*2.7
     DBuffer: cutdefectmax*1.5
     DFixed: cutdefectmax*4.1
@@ -271,6 +280,9 @@ active_volume:
       - False
       - False
       - False
+    MaxBreadth4Recursive4PDR: None
+    Exclusive: True
+    MaxBreadth4Recursive4AV: None
 spsearch:
     Method: dimer
     NSearch: 10
@@ -281,12 +293,30 @@ spsearch:
     IgnoreSteps: 4
     TrialStepsize: 0.015
     MaxStepsize: 0.05
+    Stepsize4negDC: 0.05
+    PerpRelax4posDC: False
     TrialStepsizeFine: 0.003
     MaxStepsizeFine: 0.01
     MinStepsize: 0.003
+    MinStepsizeFine: 0.002
     CheckAng: True
     AngCut: 2.0
     CheckAngSteps: 50
+    # Step size styles (DecayStyle): Fixed, Staircase or Continuous (only the first three letters matter).
+    # Fixed: TrialStepsize and MaxStepsize stay unchanged; recommended MaxStepsize: 0.05, TrialStepsize: 0.015.
+    # Staircase or Continuous: recommended MaxStepsize: 0.08, TrialStepsize: 0.0267, with MinStepsize: 0.01,
+    # DecayRate: 0.5 and DecaySteps: 20. At translation step i the step sizes are
+    #   TrialStepsize*d + MinStepsize and MaxStepsize*d + MinStepsize*MaxStepsize/TrialStepsize,
+    #   d = DecayRate**int(i/DecaySteps) (Staircase) or DecayRate**(i/DecaySteps) (Continuous),
+    # so large steps at the start of the elevation stage decay to about 0.015/0.05 by its end.
+    # Stepsize4negDC (a positive float, default 0.05): in every style, the convergence stage (negative
+    # dimer curvature) uses Stepsize4negDC as the max step size and Stepsize4negDC*TrialStepsize/MaxStepsize
+    # as the trial step size, so the decay of the step sizes only applies to the elevation stage.
+    # PerpRelax4posDC (False or 0: off): at positive dimer curvature (elevation stage), each translation step
+    # also moves the dimer by PerpRelax4posDC*F_perp (A^2/eV; F_perp is the force perpendicular to the dimer,
+    # the move is capped at the max step size), so the dimer climbs along the valley floor.
+    # For complex defects (e.g., dislocation loops), a larger Stepsize4negDC or a positive PerpRelax4posDC can
+    # send many searches to other, often high-barrier saddle points.
     DecayStyle: Fixed
     DecaySteps: 20
     DecayRate: 0.71
@@ -352,6 +382,7 @@ spsearch:
         SortDisps: False
         CheckSequence: False
         FileHeader4Data: SPS_basin_
+        IgnoreType: True
     force_evaluator:
         Screen: False
         LogFile: False
@@ -361,6 +392,19 @@ spsearch:
         nproc: 1
         processors: False
         partition: False
+        # ReuseNeighborList, Skin4ReuseNL and MaxDisp4ReuseNL (pylammps only): reuse the LAMMPS
+        # neighbor list across small dimer steps instead of a full LAMMPS setup on every force call.
+        # Forces and energies are unchanged; a force call is about 4x cheaper for the Fe vacancy.
+        # ReuseNeighborList: Auto (on for eam/alloy and eam/fs), True or False.
+        # Skin4ReuseNL: neighbor-list skin (Angstrom) used for SPS when it is on.
+        # MaxDisp4ReuseNL: largest coordinate change (Angstrom) since the previous force call
+        # that still counts as a small step; larger steps, and LAMMPS on more than one
+        # processor, use the full force call.
+        ReuseNeighborList: Auto
+        Skin4ReuseNL: 0.5
+        MaxDisp4ReuseNL: 0.25
+    IgnoreStepsFine: 2
+    ApplyMass: False
 visual:
     Screen: True
     Log: True
@@ -386,3 +430,5 @@ visual:
         Write_AV_SPs: False
         Write_Data_AV_SPs: False
         DispStyle4AVSP: SP
+        OutputStyle: SEP
+    Reset_Index: False

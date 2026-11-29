@@ -1,0 +1,90 @@
+system:
+    Inteval4ShowProgress: 10
+    Restart:
+        LoadRestart: False
+        LoadFile: False
+        WriteRestart: False
+        AVStep4Restart: 1000
+        KMCStep4Restart: 1
+        Reset_Simulation_Time: False
+potential:
+    species:
+        - Fe
+        - P
+    masses:
+        - 1, 55.847
+    bondlengths:
+        - 1, 1, 3.1
+    coordnums:
+        - 1, 14
+    pair_style: eam/fs
+    FileName: Fe-P.eam.fs
+    Path2Pot: False
+    pair_coeff: False
+force_evaluator:
+    Bin: pylammps
+    Screen: False
+    RinputOpt: in.relax
+    TrialDisps2Basin:
+        TrialDisps2Basin: False
+        Rinput4TDB: in.TDB
+        Ref_Length: 28.5
+        Target_StrainRate: 10
+        Disps:
+            - 0.004
+            - 0.008
+        MinDisp: 0.0001
+        MaxDisp: 0.01
+        StrainRateType: 1
+        Keys4ImportValue4RinputTDB:
+            - displacement equal, displacement
+data:
+    atom_style: atomic
+    FileName: dumbell_relaxed.dat
+    Relaxed: True
+dynamic_matrix:
+    SNC: False
+    CalPrefactor: False
+    OutDynMat: False
+kinetic_MC:
+    NSteps: 1
+    Temp: 800.0
+    AccStyle: NoAcc
+saddle_point:
+    ValidSPs:
+        CheckConnectivity: True
+active_volume:
+    Style: defects
+    DCut4PDR: 4.0
+    FindDefects:
+        Method: CN
+        ReferenceData: Fe2000.dat
+        atom_style4Ref: atomic
+    DActive: 10.1
+    DBuffer: 1.0
+    DFixed: 10
+    Overlapping: False
+spsearch:
+    NSearch: 4
+    SearchBuffer: False
+    TrialStepsize: 0.0167
+    MaxStepsize: 0.05
+    MinStepsize: 0.01
+    Stepsize4negDC: 0.04
+    TrialStepsizeFine: 0.004
+    MaxStepsizeFine: 0.01
+    MinStepsizeFine: 0.002
+    DecayStyle: fixed
+    DecaySteps: 20
+    DecayRate: 0.71
+    ShowIterationResults: True
+    Inteval4ShowIterationResults: 5
+    ShowVN4ShowIterationResults: False
+    ShowCoords4ShowIterationResults: False
+    OutForces4IterationResults: False
+    OutFix4IterationResults: False
+    CheckAng: False
+    AngCut: 2.0
+    CheckAngSteps: 50
+    LocalRelax:
+        LocalRelax: True

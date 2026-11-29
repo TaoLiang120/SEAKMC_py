@@ -1,1 +1,2 @@
 istep,ground_energy,nDefect,defect_center_xs,defect_center_ys,defect_center_zs,nBasin,nSP_thisbasin,nSP_superbasin,iSP_selected,forward_barrier,ebias,backward_barrier,one_over_freq,mean_squared_disp,diffusion_coeff,time_step,simulation_time
+0,-8020.230403,1,0.95,0.95,0.95,1,4,3,0,0.646,0.553,0.093,293.468095,1.472053,0.000836,172.184227,172.184227

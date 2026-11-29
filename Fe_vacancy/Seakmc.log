@@ -5,10 +5,45 @@ The default coordination number is 4.
 Seakmc start ...
 Successfully loading input and structure ...
 istep KMC: 0
-There are 2 defects before the point defect reduction.
-The ground energy is -7993.279 eV at 0 KMC step!
-There are 2 defects (active volumes) in data at 0 KMC step!
-The fractional coords of the defect center are [0.475 0.475 0.5  ] at 0 KMC step!
+There are 8 defects before the point defect reduction.
+There are 2 defects after the point defect reduction.
+The ground energy is -8020.23 eV at 0 KMC step!
+There are 1 defects (active volumes) in data at 0 KMC step!
+The fractional coords of the defect center are [0.95 0.95 0.95] at 0 KMC step!
 
-ActVol ID: 0 nactive:175 nbuffer:270 nfixed:1506
-AV center fractional coords: (0.95, 0.95, 0.90008)
+ActVol ID: 0 nactive:168 nbuffer:308 nfixed:1490
+AV center fractional coords: (0.95, 0.95, 0.95)
+idav:0, idsps: 0,  ntrans: 141,  barrier:0.646,  ebias: 0.553
+      dmag:0.863, dmagFin:1.213, isConnect: True
+      Valid SPs: 1, num of SPs:1, time: 1.88 s
+-----------------------------------------------------------------
+idav:0, idsps: 1,  ntrans: 144,  barrier:0.646,  ebias: 0.553
+      dmag:0.863, dmagFin:1.213, isConnect: True
+      Valid SPs: 2, num of SPs:2, time: 1.854 s
+-----------------------------------------------------------------
+idav:0, idsps: 2,  ntrans: 124,  barrier:0.646,  ebias: 0.553
+      dmag:0.863, dmagFin:1.213, isConnect: True
+      Valid SPs: 3, num of SPs:3, time: 1.67 s
+-----------------------------------------------------------------
+idav:0, idsps: 3,  ntrans: 145,  barrier:0.646,  ebias: 0.553
+      dmag:0.863, dmagFin:1.213, isConnect: True
+      Valid SPs: 4, num of SPs:4, time: 1.892 s
+-----------------------------------------------------------------
+Found 4 saddle points in 0 active volume!
+-----------------------------------------------------------------
+Total time for 0 active volume: 7.384 s
+-----------------------------------------------------------------
+In KMC step ...
+Current basin info at 0 KMC step - ID:0 Number of saddle points:4 ID of selection:[0]
+                  Selected event - Barrier:0.646 Backward barrier:0.093
+-----------------------------------------------------------------
+Relaxing the structure ...
+
+KMC 0th step is finished.
+Time step for 0 KMC step: 172.184 ps
+Summed time steps after 0 KMC step: 172.184 ps
+Real time cost for 0 KMC step: 9.02 s
+===================================================================
+Total KMC time steps for this simulation:172.184 ps
+Real time cost for this simulation:9.219 s
+===================================================================

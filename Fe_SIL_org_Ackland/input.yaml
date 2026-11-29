@@ -1,0 +1,178 @@
+system: 
+    TaskDist: SPS
+    Restart:
+        LoadRestart: False
+        LoadFile: False
+        WriteRestart: True
+        AVStep4Restart: 100
+        KMCStep4Restart: 10
+potential:
+    species:
+        - Fe
+        - Fe
+        - Fe
+    masses:
+        - 1, 55.847
+        - 2, 55.847
+        - 3, 55.847
+    bondlengths:
+        - 1, 1, 3.133
+        - 1, 2, 3.133
+        - 1, 3, 3.133
+        - 2, 2, 3.133
+        - 2, 3, 3.133
+        - 3, 3, 3.133
+    coordnums:
+        - 1, 14
+        - 2, 14
+        - 3, 14
+    bondlengths4LAS:
+        - 1, 1, 2.5
+        - 1, 2, 2.5
+        - 1, 3, 2.5
+        - 2, 2, 2.5
+        - 2, 3, 2.5
+        - 3, 3, 2.5
+    coordnums4LAS:
+        - 1, 8
+        - 2, 8
+        - 3, 8
+    pair_style: eam/fs
+    FileName: Fe-P.eam.fs
+    Path2Pot: False
+    pair_coeff: False
+force_evaluator:
+    RinputOpt: rinputOPT.lmp
+    nproc: 1
+data: 
+    atom_style: molecular
+    FileName: SIL10_relaxed_FeP.data
+    Relaxed: True
+    BoxRelax: False
+kinetic_MC:
+    Temp: 750.0
+    NSteps: 1
+    AccStyle: noACC
+    DispStyle: FIN
+    EnCut4Transient: 0.7
+    Tol4Disp: 0.1
+    Tol4Barr: 0.03
+    NMaxBasin: 20
+    Handle_no_Backward: OUT
+dynamic_matrix:
+    SNC: False
+saddle_point:
+    BarrierCut: 10.0
+    DmagCut: NA
+    BarrierMin: 0.0
+    Prefactor: 1.0
+    DsumCut_FI: NA
+    DmaxMin_FI: NA    
+    CalBarrsInData: False
+    CalEbiasInData: False
+    ValidSPs:
+        GroupSP: False
+        CheckConnectivity: False
+        toScreenDisp: ALL
+        NScreenDisp: 0
+        toScreenEng: ALL
+        NScreenEng: 0
+        AND4ScreenDE: True
+        ScreenDisp:
+           AND4ScreenD:
+             - False
+             - False
+             - True
+           Str4ScreenD:
+             - FI
+             - FI
+             - FI
+           Type4ScreenD:
+             - DMAG_DRZ
+             - DSUM_RABS
+             - DMAG_DMAX
+           MinVal4ScreenD:
+             - 0.5
+             - NA
+             - NA
+           MaxVal4ScreenD:
+             - NA
+             - 0.4
+             - 2
+           AbsVal4ScreenD:
+             - True
+             - True
+             - True
+        ScreenEng:
+           Type4ScreenE:
+             - ebias
+           MinVal4ScreenE:
+             - NA
+           MaxVal4ScreenE:
+             - -0.02
+           AND4ScreenE:
+             - False
+active_volume:
+    Style: defects
+    NPredef: 1
+    PredefOnly: False
+    RT_SetMolID: False
+    R4RT_SetMolID: 50.0
+    FCT4RT_SetMolID:
+        - NA
+        - NA
+        - NA
+        - NA
+        - 0.224
+        - 0.524
+    PDReduction: True
+    DCut4PDR: 5.0
+    RecursiveRed: False
+    FindDefects: 
+          Method: CN
+    DActive: 12.0
+    DBuffer: 1.0
+    DFixed: 10
+    Overlapping: False
+    DCut4noOverlap: 20
+    Stack4noOverlap: False
+spsearch:
+    NSearch: 100
+    SearchBuffer: False
+    NMax4Trans: 3000
+    DimerSep: 0.005
+    AdaptiveDimerSep: True
+    NBase4ADS: 1000
+    CheckAng: True
+    CheckAngSteps: 20
+    AngCut: 2.0
+    DecaySteps: 20
+    TrialStepsize: 0.015
+    MaxStepsize: 0.05
+    PerpRelax4posDC: False
+    Stepsize4negDC: 0.025
+    DecayStyle: fixed
+    TransHorizon: False
+    LocalRelax:
+        LocalRelax: True
+    HandleVN:
+        RescaleVN: False
+        CenterVN: False
+        Ratio4Zero4RAS: 0.5
+        Ratio4Zero4LOGV: 0.2
+        XRange4LOGV: 20.0
+        RescaleValue: LOGVNRAS
+        Int4ComputeScale: 1
+        NSteps4CenterVN: 1
+        Period4MA: 1
+defect_bank:
+    Preload: False
+    Recycle: False
+    SaveDB: False
+visual:
+    Write_Data_SPs:
+       DispStyle4DataSP: Both
+       OutputStyle: SEP
+       Sel_iSPs: All
+       OutDetail: True
+       SPs4Detail: All
