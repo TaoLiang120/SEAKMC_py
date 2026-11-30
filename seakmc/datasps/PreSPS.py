@@ -131,6 +131,15 @@ def initial_SNC_CalPref(idav, thisAV, thissett):
     return SNC, CalPref, errorlog
 
 
+def need_dynmatAV(thissett, thisAV, SNC, CalPref, Precursor=False):
+    # The dynamic matrix of the active volume is needed for SNC and CalPrefactor, and also for OutDynMat, which outputs
+    # the dynamic matrices of the active volume, saddle points and final states even if SNC and CalPrefactor are False
+    # (not for precursors, as for CalPrefactor). OutDynMat follows the NMax4SNC limit as SNC and CalPrefactor do.
+    if SNC or CalPref: return True
+    if Precursor or not thissett.dynamic_matrix["OutDynMat"]: return False
+    return check_SNC_natoms(thissett.dynamic_matrix["NMax4SNC"], thisAV.nactive)
+
+
 def get_dynmatAV(idav, thissett, thisAV, force_evaluator, thiscolor, istep, DynMatOutpath):
     [etotal, coords, isValid, errormsg] = force_evaluator.run_runner("SPSDYNMAT", thisAV, thiscolor,
                                                                      nactive=thisAV.nactive, thisExports=None)
@@ -175,7 +184,7 @@ def get_thisSNC4spsearch(idav, thissett, thisAV, thisSNC, thisCalPref, object_di
     else:
         if not dynmatAV.isSNCable:
             thisSNC = False
-            if not thisCalPref: dynmatAV = None
+            if not thisCalPref and not thissett.dynamic_matrix["OutDynMat"]: dynmatAV = None
     return thisSNC, thisCalPref, dynmatAV
 
 

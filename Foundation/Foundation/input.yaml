@@ -1,0 +1,108 @@
+system:
+    Restart:
+        LoadRestart: False
+        LoadFile: False
+        WriteRestart: False
+        KMCstep4Restart: 5
+potential:
+    species:
+        - Fe
+        - P
+    masses:
+        - 1, 55.847
+    bondlengths:
+        - 1, 1, 3.1
+    coordnums:
+        - 1, 14
+    pair_style: eam/fs
+    FileName: Fe-P.eam.fs
+    Path2Pot: False
+    pair_coeff: False
+force_evaluator:
+    Bin: pylammps
+    RinputOpt: False
+data:
+    atom_style: atomic
+    FileName: data.vac
+    Relaxed: False
+    BoxRelax: False
+kinetic_MC:
+    NSteps: 1
+    Temp: 800.0
+saddle_point:
+    BarrierCut: 5.0
+    Prefactor: 10.0
+    ValidSPs:
+        CheckConnectivity: True
+active_volume:
+    Style: defects
+    PDReduction: True
+    DCut4PDR: 4.0
+    FindDefects:
+          Method: CN
+          Defects:
+            - 10.0, 10.0, 10.0
+    DActive: 7.7
+    DBuffer: 3.0
+    DFixed: 6
+    Overlapping: False
+    DCut4noOverlap: 14.0
+    PointGroupSymm: False
+spsearch:
+    NSearch: 8
+    SearchBuffer: False
+    NMax4Trans: 1000
+    IgnoreSteps: 4
+    TrialStepsize: 0.015
+    MaxStepsize: 0.05
+    Stepsize4negDC: 0.05
+    PerpRelax4posDC: False
+    TrialStepsizeFine: 0.003
+    MaxStepsizeFine: 0.01
+    MinStepsize: 0.003
+    MinStepsizeFine: 0.003
+    CheckAng: False
+    DecayStyle: fixed
+    ShowIterationResults: True
+    Inteval4ShowIterationResults: 10
+    ShowVN4ShowIterationResults: False
+    ShowCoords4ShowIterationResults: True
+    OutForces4IterationResults: True
+    OutFix4IterationResults: False
+    HandleVN:
+        RescaleVN: False
+    LocalRelax:
+        LocalRelax: True
+    Preloading:
+        Preload: True
+        LoadPath: GeneratedSPs
+        SortDisps: True
+        FileHeader: DB_b_
+        Ratio4DispLoad: 0.5
+        Method: Files
+        CheckSequence: False
+        FileHeader4Data: DB_basin_
+        IgnoreType: True
+visual:
+    Write_Data_SPs:
+        DetailOut: True
+        SPs4Detail: AUTO
+        Sel_iSPs: AUTO
+        OutputStyle: SEP
+        DispStyle4DataSP: BOTH
+    Write_AV_SPs:
+        Write_Local_AV: True
+        Write_AV_SPs: True
+        DispStyle4AVSP: BOTH
+        OutputStyle: SEP
+dynamic_matrix:
+    SNC: False
+    CalPrefactor: False
+    OutDynMat: True
+    NMax4SNC: 1000
+defect_bank:
+    Preload: False
+    LoadDB: False
+    Recycle: False
+    SaveDB: False
+    SavePath: GeneratedSPs

@@ -52,7 +52,7 @@ def data_find_saddlepoints(istep, thissett, seakmcdata, DefectBank_list, thisSup
             if len(errorlog) > 0: LogWriter.write_data(logstr)
 
             dynmatAV = None
-            if SNC or CalPref:
+            if preSPS.need_dynmatAV(thissett, thisAV, SNC, CalPref):
                 SNC, CalPref, dynmatAV = preSPS.get_thisSNC4spsearch(idav, thissett, thisAV, SNC, CalPref, object_dict,
                                                                      thiscolor, istep)
 

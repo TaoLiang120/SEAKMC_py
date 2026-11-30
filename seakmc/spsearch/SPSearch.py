@@ -930,14 +930,18 @@ class Dimer(SPSearch):
                                                   round(self.EDIFF, 3), round(self.EDIFF_MAX, 3)])
         return summary_array
 
+    def IR_DC_tag(self):
+        # sign of the dimer curvature for the iteration-result filenames: "posDC" (>= 0) or "negDC" (< 0)
+        return "posDC" if np.sign(self.ROCURV) >= 0 else "negDC"
+
     def IR_output_VN(self, thisdir):
-        filename = thisdir + "/VectorN_" + str(self.NTSITR)  + ".csv"
+        filename = thisdir + "/VectorN_" + self.IR_DC_tag() + "_" + str(self.NTSITR) + ".csv"
         if not os.path.isfile(filename):
             df = pd.DataFrame(self.VN.T, columns=["x", "y", "z"])
             df.to_csv(filename)
 
     def IR_output_ReaxCoords(self, thisdir):
-        filename = thisdir + "/Coords_" + str(self.NTSITR) + ".csv"
+        filename = thisdir + "/Coords_" + self.IR_DC_tag() + "_" + str(self.NTSITR) + ".csv"
         if not os.path.isfile(filename):
             if self.sett.spsearch["OutForces4IterationResults"]:
                 columns = ['type', 'x', 'y', 'z', 'fx', 'fy', 'fz']
