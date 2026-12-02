@@ -186,7 +186,7 @@ class Settings:
                    "AVStep4Restart": 1000, "KMCStep4Restart": 1, "Reset_Simulation_Time": False}
         thissystem = {"TempFiles": TempFiles, "Interval4ShowProgress": 10,
                       "significant_figures": 6, "float_precision": 3, "VerySmallNumber": 1.0e-20,
-                      "angle_tolerance": 5.0, "Tolerance": 0.1,
+                      "angle_tolerance": 5.0, "Tolerance": 0.1, "RandomSeed": None,
                       "Restart": Restart}
 
         if "system" in parameters:
@@ -646,9 +646,8 @@ class Settings:
         spsearch_force_evaluator["RinputOpt"] = False
         spsearch_force_evaluator["Rinput"] = False
         spsearch_force_evaluator["RinputDM"] = False
-        # Reuse the LAMMPS neighbor list across small dimer steps (pylammps only).
-        # "Auto": on for eam/alloy and eam/fs; True/False: force on/off.
-        spsearch_force_evaluator["ReuseNeighborList"] = "Auto"
+        # Reuse the LAMMPS neighbor list across small dimer steps (pylammps only), True or False.
+        spsearch_force_evaluator["ReuseNeighborList"] = True
         spsearch_force_evaluator["Skin4ReuseNL"] = 0.5
         spsearch_force_evaluator["MaxDisp4ReuseNL"] = 0.25
 
@@ -858,6 +857,13 @@ class Settings:
         ##return cls(**items)
 
     def validate_input(self):
+        seed = self.system["RandomSeed"]
+        if isinstance(seed, str) and seed.upper() == "NONE":
+            seed = None
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
+            raise ValueError(f"system: RandomSeed must be None or a non-negative integer, not {seed!r}")
+        self.system["RandomSeed"] = seed
+
         if self.force_evaluator["Style"].upper() == "VASP":
             logstr = f"The binary file for VASP style is 'callvasp', which is a submission script!"
             logstr += "\n" + f"Use the absolute path in 'Path2Pot' in potential!"

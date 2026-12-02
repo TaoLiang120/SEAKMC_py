@@ -116,21 +116,16 @@ class PyLammpsRunner(object):
     def is_reuse_neighbor_list(self):
         """Whether to reuse the LAMMPS neighbor list across small dimer steps.
 
-        ReuseNeighborList in spsearch/force_evaluator: "Auto" (default) turns it on only for
-        the EAM pair styles eam/alloy and eam/fs; True or False forces it on or off.
+        ReuseNeighborList in spsearch/force_evaluator: True (default) or False, for any
+        interatomic potential.
         """
         try:
-            opt = self.sett.spsearch["force_evaluator"].get("ReuseNeighborList", "Auto")
+            opt = self.sett.spsearch["force_evaluator"].get("ReuseNeighborList", True)
         except (AttributeError, KeyError, TypeError):
             return False
-        if isinstance(opt, bool):
-            return opt
-        if isinstance(opt, str) and opt.upper() == "AUTO":
-            if self.sett.potential["OpenKIM"]["OpenKIM"]:
-                return False
-            pair_style = str(self.sett.potential["pair_style"]).split()
-            return len(pair_style) > 0 and pair_style[0].lower() in ("eam/alloy", "eam/fs")
-        return False
+        if isinstance(opt, str):
+            return opt.strip().upper() != "FALSE"
+        return bool(opt)
 
     def get_spsearch_forces(self, coords, data, thiscolor, nactive):
         purpose = "SPS"

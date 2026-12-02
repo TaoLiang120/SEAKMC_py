@@ -395,12 +395,12 @@ spsearch:
         # ReuseNeighborList, Skin4ReuseNL and MaxDisp4ReuseNL (pylammps only): reuse the LAMMPS
         # neighbor list across small dimer steps instead of a full LAMMPS setup on every force call.
         # Forces and energies are unchanged; a force call is about 4x cheaper for the Fe vacancy.
-        # ReuseNeighborList: Auto (on for eam/alloy and eam/fs), True or False.
+        # ReuseNeighborList: True (default) or False, for any interatomic potential.
         # Skin4ReuseNL: neighbor-list skin (Angstrom) used for SPS when it is on.
         # MaxDisp4ReuseNL: largest coordinate change (Angstrom) since the previous force call
         # that still counts as a small step; larger steps, and LAMMPS on more than one
         # processor, use the full force call.
-        ReuseNeighborList: Auto
+        ReuseNeighborList: True
         Skin4ReuseNL: 0.5
         MaxDisp4ReuseNL: 0.25
     IgnoreStepsFine: 2

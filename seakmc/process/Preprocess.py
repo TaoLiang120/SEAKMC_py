@@ -1,5 +1,7 @@
 import os
 
+import numpy as np
+
 from seakmc.restart.Restart import RESTART
 from seakmc.core.data import SeakmcData
 import seakmc.general.General as mygen
@@ -95,6 +97,12 @@ def preprocess(thissett):
     out_paths = object_dict['out_paths']
     force_evaluator = object_dict['force_evaluator']
     LogWriter = object_dict['LogWriter']
+
+    # RandomSeed (system): reproducible random numbers (dimer orientations, KMC event selection)
+    seed = thissett.system["RandomSeed"]
+    if seed is not None:
+        np.random.seed(seed)
+        LogWriter.write_data(f"Random seed: {seed}")
     GPU_args = thissett.force_evaluator["GPU"]
     force_evaluator.init_binary(comm=None,
                                 Screen=thissett.force_evaluator['Screen'], Log=thissett.force_evaluator['LogFile'],

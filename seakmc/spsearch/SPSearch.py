@@ -339,8 +339,7 @@ class SPSearch:
                 else:
                     outf += "_SP_" + str(self.idsps) + ".dat"
                 outf = os.path.join(self.DynMatOutpath, outf)
-                if not os.path.exists(outf):
-                    shutil.copy(fname, outf)
+                shutil.copy(fname, outf)  # overwrite: a file left by an earlier run in this folder is stale
         else:
             fname = None
         return fname
@@ -917,9 +916,11 @@ class Dimer(SPSearch):
             print('-----------')
             '''
 
-    def init_iteration_results(self):
+    def init_iteration_results(self, clear=False):
         os.makedirs("ITERATION_RESULTS", exist_ok=True)
         thisdir = "ITERATION_RESULTS/" + str(self.ikmc) + "_" + str(self.idav) + "_" + str(self.idsps)
+        # clear=True at the start of a search: files left by an earlier run in this folder are stale
+        if clear and os.path.isdir(thisdir): shutil.rmtree(thisdir)
         os.makedirs(thisdir, exist_ok=True)
         summary_array = np.array([])
         summary_cols = ["iter", "ntrans", "curvature", "ediff", "ediffmax"]
@@ -969,7 +970,7 @@ class Dimer(SPSearch):
 
     def dimer_search(self, thisSPS, ReSearch=False):
         if self.sett.spsearch["ShowIterationResults"]:
-            thisdir, summary_array, summary_cols = self.init_iteration_results()
+            thisdir, summary_array, summary_cols = self.init_iteration_results(clear=not ReSearch)
         while not self.DI_CON:
             if self.sett.spsearch["ShowIterationResults"]:
                 if self.NTSITR % self.sett.spsearch["Inteval4ShowIterationResults"] == 0:

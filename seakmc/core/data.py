@@ -2627,8 +2627,9 @@ class ActiveVolume(SeakmcData, MSONable):
             iend = 2
 
         for m in range(istart, iend):
-            thisdata = copy.deepcopy(self)
             for i in range(len(SPlist)):
+                thisdata = copy.deepcopy(self)  # a fresh copy per saddle point: the displacements
+                # of the previous saddle points must not accumulate
                 idsp = SPlist[i].idsps
                 if m == 1:
                     thisdisp = SPlist[i].fdisp.copy()

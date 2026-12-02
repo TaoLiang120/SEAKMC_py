@@ -34,6 +34,19 @@ def visualize_AV_SPs(Vsett, seakmcdata, AVitags, thisAV, thisSPS, istep, idav, A
     if Vsett["Write_AV_SPs"]["Write_Local_AV"]:
         filename = AVOutpath + "/" + "KMC_" + str(istep) + "_AV_" + str(idav) + ".dat"
         thisAV.Write_AV(filename, Fixed=Vsett["ShowFixed"])
+        write_AV_center(seakmcdata, istep, idav, AVOutpath)
+
+
+def write_AV_center(seakmcdata, istep, idav, AVOutpath):
+    """Write the center of active volume idav, the origin of the local coordinates in
+    KMC_<istep>_AV_<idav>.dat, to KMC_<istep>_AV_<idav>_center.csv at full precision:
+    fractional (xsn, ysn, zsn) and Cartesian (x, y, z) = fractional . box matrix."""
+    xsn = np.array([seakmcdata.defects.at[idav, key] for key in ("xsn", "ysn", "zsn")], dtype=float)
+    xyz = np.dot(xsn, seakmcdata.box.matrix)
+    filename = AVOutpath + "/" + "KMC_" + str(istep) + "_AV_" + str(idav) + "_center.csv"
+    with open(filename, "w") as f:
+        f.write("xsn,ysn,zsn,x,y,z\n")
+        f.write(",".join(repr(float(v)) for v in np.concatenate((xsn, xyz))) + "\n")
 
 def write_prob_to_file(Vsett, thiskmc, DataSPs, istep, SPOutpath, VerySmallNumber=1.0e-20):
     if Vsett["Write_Data_SPs"]["Write_Prob"]:
