@@ -48,6 +48,8 @@ force_evaluator:
     processors: False
     partition: False
     NSteps4Relax: 10000
+    EnTol4Relax: 0.0
+    FTol4Relax: 1.0e-5
     timestep: 0.002
     Relaxation:
        BoxRelax: False
@@ -324,7 +326,7 @@ spsearch:
     En4TransHorizon: 0.1
     FThres4Rot: 0.1
     FMin4Rot: 0.001
-    FConv: 1.0e-6
+    FConv: 1.0e-5
     EnConv: 1.0e-5
     DRatio4Relax: 2.0
     Tol4Connect: 0.3
