@@ -364,12 +364,14 @@ class PyLammpsRunner(object):
 
         elif purpose == "SPSOPT" or purpose == "SPSRELAX":
             Steps = self.sett.force_evaluator["NSteps4Relax"]
+            EnTol = self.sett.spsearch["force_evaluator"]["EnTol4Relax"]
+            FTol = self.sett.spsearch["force_evaluator"]["FTol4Relax"]
             lines.append("group        gactive id <= %d" % nactive)
             lines.append("group        gfixed subtract all gactive")
             if self.sett.spsearch["FixTypes_dict"] is not None:
                 lines = get_fixtypes_lines(lines, self.sett.spsearch["FixTypes_dict"])
             lines.append("fix          freeze gfixed setforce 0.0 0.0 0.0")
-            lines.append("minimize     0.0 1.0e-6 %d   %d" % (max(100, int(Steps / 10)), Steps))
+            lines.append("minimize     %g %g %d   %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             if self.sett.spsearch["LocalRelax"]["InitTemp4Opt"] > self.sett.spsearch["LocalRelax"]["TargetTemp4NVT"]:
                 t0 = self.sett.spsearch["LocalRelax"]["InitTemp4Opt"]
                 t = self.sett.spsearch["LocalRelax"]["TargetTemp4NVT"]
@@ -377,18 +379,20 @@ class PyLammpsRunner(object):
                 lines.append("fix 1nvt all nvt   temp  %f  %f   %f " % (t, t, 0.33 * t0))
                 lines.append("run %d" % (self.sett.spsearch["LocalRelax"]["NVTSteps4Opt"]))
                 lines.append("unfix 1nvt")
-                lines.append("minimize     0.0 1.0e-6 %d  %d" % (max(100, int(Steps / 10)), Steps))
+                lines.append("minimize     %g %g %d  %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             #lines.append("run    0")
             #lines.append("print   etotal=$(pe+ke)")
         else:
             Steps = self.sett.force_evaluator["NSteps4Relax"]
+            EnTol = self.sett.force_evaluator["EnTol4Relax"]
+            FTol = self.sett.force_evaluator["FTol4Relax"]
             if purpose == "OPT" or purpose == "RELAX":
                 if self.sett.force_evaluator["Relaxation"]["BoxRelax"]:
                     lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
             else:
                 if self.sett.data["BoxRelax"]:
                     lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
-            lines.append("minimize  0.0 1.0e-6 %d   %d" % (max(100, int(Steps / 10)), Steps))
+            lines.append("minimize  %g %g %d   %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             if (self.sett.force_evaluator["Relaxation"]["InitTemp4Opt"] >
                     self.sett.force_evaluator["Relaxation"]["TargetTemp4NVT"]):
                 lines.append("velocity     all create %f 10 dist uniform" %
@@ -398,7 +402,7 @@ class PyLammpsRunner(object):
                              (t, t, 0.33 * self.sett.force_evaluator["Relaxation"]["InitTemp4Opt"]))
                 lines.append("run %d" % (self.sett.force_evaluator["Relaxation"]["NVTSteps4Opt"]))
                 lines.append("unfix 1nvt")
-                lines.append("minimize     0.0 1.0e-6 %d  %d" % (max(100, int(Steps / 10)), Steps))
+                lines.append("minimize     %g %g %d  %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             lines.append("run    0")
             #lines.append("print   etotal=$(pe+ke)")
             lines.append("write_data     Runner_" + str(thiscolor) + "/tmp1.dat")

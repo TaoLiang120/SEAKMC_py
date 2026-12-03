@@ -235,7 +235,8 @@ class Settings:
                             "MinDisp": 0.0001, "MaxDisp": 0.01, "StrainRateType": 1,
                             "Keys4ImportValue4RinputTDB": [["displacement equal", "displacement"]]}
         thisfeval = {"Bin": "pylammps", "Path2Bin": False, "Style": "pylammps", "nproc": "auto", "processors": False,
-                     "partition": False, "Screen": False, "LogFile": False, "NSteps4Relax": 10000, "timestep": 0.002,
+                     "partition": False, "Screen": False, "LogFile": False, "NSteps4Relax": 10000,
+                     "EnTol4Relax": 0.0, "FTol4Relax": 1e-5, "timestep": 0.002,
                      "Master_Slave4ReCal": False, "RinputOpt": False, "RinputMD0": False, "nproc4ReCal": "auto",
                      "ImportValue4RinputOpt": False, "Keys4ImportValue4RinputOpt": [["Timestep equal", "time_step"]],
                      "OutFileHeaders": [], "Relaxation": Relaxation, "TrialDisps2Basin": TrialDisps2Basin,
@@ -667,7 +668,7 @@ class Settings:
                         "DimerSep": 0.005, "NMax4Rot": 3, "FThres4Rot": 0.1, "FMin4Rot": 0.001,
                         "TrialStepsize": 0.015, "MaxStepsize": 0.05, "Stepsize4negDC": 0.05, "PerpRelax4posDC": False,
                         "IgnoreStepsFine": 2, "TrialStepsizeFine": 0.003, "MaxStepsizeFine": 0.01,
-                        "DRatio4Relax": 2.0, "FConv": 1e-6, "EnConv": 1e-5, "En4TransHorizon": 0.1,
+                        "DRatio4Relax": 2.0, "FConv": 1e-5, "EnConv": 1e-5, "En4TransHorizon": 0.1,
                         "TransHorizon": True,
                         "CheckAng": True, "CheckAngSteps": 50, "AngCut": 2.0,
                         "DecayStyle": "Fixed", "MinStepsize": 0.003, "MinStepsizeFine": 0.002, "DecayRate": 0.71, "DecaySteps": 20,
