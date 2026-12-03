@@ -1,4 +1,4 @@
 from lammps import lammps
-finput = "in.relax"
+filename = "in.relax"
 lmp = lammps()
-lmp.file(finput)
+lmp.file(filename)

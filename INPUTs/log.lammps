@@ -1,0 +1,360 @@
+LAMMPS (28 Mar 2023 - Update 1)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread. (src/comm.cpp:98)
+  using 1 OpenMP thread(s) per MPI task
+
+units         metal
+dimension     3
+atom_style    atomic
+atom_modify   map array
+boundary      p p p
+pair_style    eam/fs
+read_data     perfect.dat
+Reading data file ...
+  triclinic box = (0 0 0) to (28.55312 28.55312 28.55312) with tilt (0 0 0)
+  1 by 1 by 1 MPI processor grid
+  reading atoms ...
+  2000 atoms
+  read_data CPU = 0.005 seconds
+pair_coeff    *  *  Fe-P.eam.fs  Fe P
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes
+timestep    0.0005
+compute     pe  all pe
+compute     ke  all ke
+
+thermo_style custom step temp pe ke etotal press vol
+thermo       1000
+
+# 1) relaxation with isotropic box relaxation (zero pressure)
+fix          boxrelax all box/relax iso 0.0 vmax 0.001
+minimize     0.0 1.0e-8 10000   100000
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 7.3
+  ghost atom cutoff = 7.3
+  binsize = 3.65, bins = 8 8 8
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair eam/fs, perpetual
+      attributes: half, newton on
+      pair build: half/bin/newton/tri
+      stencil: half/bin/3d/tri
+      bin: standard
+WARNING: Energy due to 1 extra global DOFs will be included in minimizer energies
+ (src/min.cpp:225)
+Per MPI rank memory allocation (min/avg/max) = 5.104 | 5.104 | 5.104 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+         0   0             -8025.9646      0             -8025.9646      1.4000325      23278.807    
+         2   0             -8025.9646      0             -8025.9646     -0.4234572      23278.83     
+Loop time of 0.033665 on 1 procs for 2 steps with 2000 atoms
+
+99.7% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = linesearch alpha is zero
+  Energy initial, next-to-last, final = 
+     -8025.96461247316  -8025.96461248873  -8025.96461248873
+  Force two-norm initial, final = 0.061025274 0.018457863
+  Force max component initial, final = 0.061025274 0.018457863
+  Final line search alpha, max atom move = 2.6453834e-05 4.8828125e-07
+  Iterations, force evaluations = 2 30
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0.031971   | 0.031971   | 0.031971   |   0.0 | 94.97
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.00030558 | 0.00030558 | 0.00030558 |   0.0 |  0.91
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 0.001388   |            |       |  4.12
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix        boxrelax
+
+# 2) NPT at 300 K and zero pressure (iso), velocities initialized at 2*T = 600 K
+variable     T equal 300.0
+velocity     all create $(2.0*v_T) 4928459 dist gaussian mom yes rot yes
+velocity     all create 600 4928459 dist gaussian mom yes rot yes
+fix          npt all npt temp ${T} ${T} $(100.0*dt) iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 300 ${T} $(100.0*dt) iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 300 300 $(100.0*dt) iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 300 300 0.050000000000000002776 iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 300 300 0.050000000000000002776 iso 0.0 0.0 0.5
+run          50000
+Per MPI rank memory allocation (min/avg/max) = 3.979 | 3.979 | 3.979 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+         2   600           -8025.9646      155.03462     -7870.93        7113.1304      23278.83     
+      1000   289.47922     -7942.8458      74.798833     -7868.047      -755.69889      23413.298    
+      2000   278.68266     -7941.6862      72.0091       -7869.6771      2020.3323      23360.594    
+      3000   288.31004     -7942.988       74.496727     -7868.4912      2335.019       23360.402    
+      4000   298.35962     -7943.4798      77.093449     -7866.3864      1062.1845      23373.604    
+      5000   305.19845     -7946.0757      78.860541     -7867.2151     -3287.9201      23444.224    
+      6000   292.53302     -7942.5002      75.587909     -7866.9123     -1983.9607      23420.345    
+      7000   292.77721     -7942.4057      75.651004     -7866.7547     -272.21346      23395.874    
+      8000   302.94631     -7945.3292      78.27861      -7867.0506     -630.01067      23409.971    
+      9000   305.43014     -7945.6145      78.920409     -7866.694       1290.2131      23374.162    
+     10000   299.04632     -7944.6789      77.270887     -7867.408       2677.2282      23357.202    
+     11000   290.27078     -7943.3887      75.003366     -7868.3853      146.83865      23395.293    
+     12000   293.48244     -7939.5262      75.833231     -7863.693      -163.89532      23398.958    
+     13000   293.26154     -7942.8552      75.77615      -7867.0791     -277.9726       23406.409    
+     14000   304.64947     -7946.3931      78.71869      -7867.6744      892.13843      23387.631    
+     15000   299.28462     -7945.0813      77.332461     -7867.7489      761.20148      23386.965    
+     16000   288.87606     -7943.46        74.642983     -7868.817       1158.9962      23383.551    
+     17000   298.19447     -7944.6123      77.050776     -7867.5615      1809.3412      23370.975    
+     18000   296.54548     -7943.2752      76.624693     -7866.6505      3064.4572      23360.298    
+     19000   296.64936     -7945.7111      76.651534     -7869.0596      1912.374       23369.107    
+     20000   301.28387     -7943.311       77.849048     -7865.462       366.95883      23395.409    
+     21000   297.24733     -7944.7698      76.806044     -7867.9638      1426.2         23380.684    
+     22000   298.60914     -7942.7047      77.157923     -7865.5467      1096.6791      23380.915    
+     23000   304.20137     -7942.2041      78.602906     -7863.6012     -2025.6719      23430.016    
+     24000   298.8234      -7945.8056      77.213285     -7868.5923     -1367.9078      23416.243    
+     25000   298.65173     -7944.0615      77.168927     -7866.8926     -784.51674      23413.724    
+     26000   310.23149     -7945.6374      80.161035     -7865.4764     -693.57971      23415.159    
+     27000   300.20546     -7941.2175      77.570397     -7863.6471     -218.91868      23405.02     
+     28000   308.88072     -7946.4485      79.812008     -7866.6365      1583.1049      23375.388    
+     29000   307.20835     -7944.9659      79.379882     -7865.586       1688.2432      23376.636    
+     30000   298.6498      -7944.9514      77.168429     -7867.783       1886.0497      23375.821    
+     31000   304.42822     -7945.1774      78.66152      -7866.5158      3169.5306      23357.726    
+     32000   302.42141     -7942.4125      78.142981     -7864.2695      1331.4013      23384.63     
+     33000   306.01889     -7941.863       79.072536     -7862.7905     -89.837396      23400.163    
+     34000   295.14376     -7944.1112      76.2625       -7867.8487     -1122.6957      23418.155    
+     35000   299.01486     -7945.4975      77.262756     -7868.2348     -2559.6292      23429.984    
+     36000   297.02779     -7942.8531      76.749317     -7866.1038     -1505.1201      23422.219    
+     37000   300.75007     -7945.0983      77.711121     -7867.3871      76.952455      23394.962    
+     38000   301.19389     -7943.7327      77.8258       -7865.9069      5.7183116      23398.57     
+     39000   300.47814     -7944.2537      77.640857     -7866.6128     -37.163194      23402.465    
+     40000   295.48424     -7944.5603      76.350477     -7868.2098      211.0031       23393.067    
+     41000   301.63491     -7945.3815      77.939755     -7867.4417      821.9862       23386.113    
+     42000   310.55116     -7947.6719      80.243633     -7867.4283      2146.3389      23361.453    
+     43000   290.66487     -7944.386       75.105194     -7869.2808      3251.3463      23347.77     
+     44000   303.58563     -7943.0006      78.443804     -7864.5568      1339.7079      23381.483    
+     45000   294.88952     -7946.6707      76.196806     -7870.4739      62.703186      23395.092    
+     46000   303.51144     -7944.6685      78.424634     -7866.2438      1158.2166      23382.667    
+     47000   296.15873     -7946.7856      76.52476      -7870.2608      2692.1644      23352.251    
+     48000   295.12984     -7943.1694      76.258903     -7866.9105      2318.0371      23363.754    
+     49000   304.75927     -7945.9307      78.747062     -7867.1837     -43.216941      23394.707    
+     50000   303.49844     -7946.5901      78.421274     -7868.1688     -178.58947      23397.874    
+     50002   303.22165     -7946.5456      78.349754     -7868.1958     -112.9604       23396.876    
+Loop time of 53.2794 on 1 procs for 50000 steps with 2000 atoms
+
+Performance: 40.541 ns/day, 0.592 hours/ns, 938.450 timesteps/s, 1.877 Matom-step/s
+99.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 51.374     | 51.374     | 51.374     |   0.0 | 96.42
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.49439    | 0.49439    | 0.49439    |   0.0 |  0.93
+Output  | 0.0010929  | 0.0010929  | 0.0010929  |   0.0 |  0.00
+Modify  | 1.1656     | 1.1656     | 1.1656     |   0.0 |  2.19
+Other   |            | 0.2443     |            |       |  0.46
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix        npt
+
+# 3) step-wise cooling (NPT, iso, zero pressure): 150 K and 50 K, 10000 steps each
+fix          npt all npt temp 150.0 150.0 $(100.0*dt) iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 150.0 150.0 0.050000000000000002776 iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 150.0 150.0 0.050000000000000002776 iso 0.0 0.0 0.5
+run          10000
+Per MPI rank memory allocation (min/avg/max) = 3.979 | 3.979 | 3.979 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+     50002   303.22165     -7946.5456      78.349754     -7868.1958     -112.9604       23396.876    
+     51000   154.04982     -7984.5568      39.805092     -7944.7517     -1090.7392      23341.323    
+     52000   145.24187     -7985.6009      37.529197     -7948.0717      3070.5928      23280.46     
+     53000   150.01775     -7984.8611      38.763241     -7946.0979     -2421.7907      23355.336    
+     54000   144.34849     -7986.6299      37.298354     -7949.3315      1545.1115      23299.463    
+     55000   155.29404     -7986.0219      40.126588     -7945.8953     -1729.7471      23348.538    
+     56000   148.06607     -7986.7867      38.258943     -7948.5278      793.58846      23310.698    
+     57000   154.79742     -7986.6345      39.998266     -7946.6362     -691.04535      23333.677    
+     58000   152.52369     -7986.6217      39.410754     -7947.2109      1200.8783      23306.835    
+     59000   147.38811     -7986.1003      38.083765     -7948.0165     -931.03412      23337.58     
+     60000   152.09077     -7987.1704      39.298891     -7947.8715      491.73482      23315.84     
+     60002   151.92537     -7987.1494      39.256154     -7947.8932      283.15135      23318.584    
+Loop time of 14.4848 on 1 procs for 10000 steps with 2000 atoms
+
+Performance: 29.824 ns/day, 0.805 hours/ns, 690.380 timesteps/s, 1.381 Matom-step/s
+99.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 14.106     | 14.106     | 14.106     |   0.0 | 97.38
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.097634   | 0.097634   | 0.097634   |   0.0 |  0.67
+Output  | 0.00020221 | 0.00020221 | 0.00020221 |   0.0 |  0.00
+Modify  | 0.23265    | 0.23265    | 0.23265    |   0.0 |  1.61
+Other   |            | 0.04879    |            |       |  0.34
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5458 ave        5458 max        5458 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         138377 ave      138377 max      138377 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 138377
+Ave neighs/atom = 69.1885
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix        npt
+fix          npt all npt temp 50.0 50.0 $(100.0*dt) iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 50.0 50.0 0.050000000000000002776 iso 0.0 0.0 $(1000.0*dt)
+fix          npt all npt temp 50.0 50.0 0.050000000000000002776 iso 0.0 0.0 0.5
+run          10000
+Per MPI rank memory allocation (min/avg/max) = 3.979 | 3.979 | 3.979 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+     60002   151.92537     -7987.1494      39.256154     -7947.8932      283.15135      23318.584    
+     61000   51.917571     -8012.4841      13.415035     -7999.0691      404.66917      23282.11     
+     62000   49.79303      -8013.2868      12.866072     -8000.4207      924.95384      23275.217    
+     63000   52.226893     -8012.3971      13.494961     -7998.9022      1257.6998      23271.121    
+     64000   48.462449     -8013.3815      12.522262     -8000.8593      1155.1038      23271.879    
+     65000   50.050128     -8012.559       12.932504     -7999.6265      870.22337      23276.617    
+     66000   48.493457     -8013.1037      12.530274     -8000.5734      450.63338      23281.563    
+     67000   49.779664     -8012.4749      12.862619     -7999.6123      234.52833      23284.952    
+     68000   49.303967     -8012.9514      12.739703     -8000.2116      167.38897      23285.904    
+     69000   51.498171     -8012.8568      13.306666     -7999.5502      176.01576      23285.54     
+     70000   49.242508     -8013.299       12.723822     -8000.5752      357.114        23282.341    
+     70002   49.168796     -8013.2848      12.704776     -8000.58        356.66255      23282.316    
+Loop time of 13.745 on 1 procs for 10000 steps with 2000 atoms
+
+Performance: 31.430 ns/day, 0.764 hours/ns, 727.538 timesteps/s, 1.455 Matom-step/s
+99.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 13.366     | 13.366     | 13.366     |   0.0 | 97.25
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.097967   | 0.097967   | 0.097967   |   0.0 |  0.71
+Output  | 0.00021387 | 0.00021387 | 0.00021387 |   0.0 |  0.00
+Modify  | 0.23178    | 0.23178    | 0.23178    |   0.0 |  1.69
+Other   |            | 0.04865    |            |       |  0.35
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136846 ave      136846 max      136846 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136846
+Ave neighs/atom = 68.423
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix        npt
+
+# 4) relaxation with isotropic box relaxation (zero pressure); zero the velocities first
+velocity     all set 0.0 0.0 0.0
+fix          boxrelax all box/relax iso 0.0 vmax 0.001
+minimize     0.0 1.0e-8 10000   100000
+WARNING: Energy due to 1 extra global DOFs will be included in minimizer energies
+ (src/min.cpp:225)
+Per MPI rank memory allocation (min/avg/max) = 5.104 | 5.104 | 5.104 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+     70002   0             -8013.2848      0             -8013.2848     -226.19166      23282.316    
+     71000   0             -8025.9646      0             -8025.9646     -0.0010763217   23278.825    
+     72000   0             -8025.9646      0             -8025.9646     -0.0011924173   23278.825    
+     73000   0             -8025.9646      0             -8025.9646     -0.00086156485  23278.825    
+     74000   0             -8025.9646      0             -8025.9646     -0.00078607785  23278.825    
+     75000   0             -8025.9646      0             -8025.9646     -0.00090789347  23278.825    
+     76000   0             -8025.9646      0             -8025.9646     -0.00053391817  23278.825    
+     77000   0             -8025.9646      0             -8025.9646     -0.00072899629  23278.825    
+     78000   0             -8025.9646      0             -8025.9646     -0.00036929961  23278.825    
+     79000   0             -8025.9646      0             -8025.9646     -0.00014422522  23278.825    
+     80000   0             -8025.9646      0             -8025.9646     -6.5806136e-05  23278.825    
+     80002   0             -8025.9646      0             -8025.9646     -6.5702607e-05  23278.825    
+Loop time of 31.0762 on 1 procs for 10000 steps with 2000 atoms
+
+99.6% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+Minimization stats:
+  Stopping criterion = max iterations
+  Energy initial, next-to-last, final = 
+     -8013.28480742434  -8025.96461246673  -8025.96461246661
+  Force two-norm initial, final = 18.730536 4.6734301e-06
+  Force max component initial, final = 9.860834 2.8640214e-06
+  Final line search alpha, max atom move = 1 2.8640214e-06
+  Iterations, force evaluations = 10000 19996
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 29.855     | 29.855     | 29.855     |   0.0 | 96.07
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0.19694    | 0.19694    | 0.19694    |   0.0 |  0.63
+Output  | 0.00025142 | 0.00025142 | 0.00025142 |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 1.024      |            |       |  3.30
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136011 ave      136011 max      136011 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136011
+Ave neighs/atom = 68.0055
+Neighbor list builds = 0
+Dangerous builds = 0
+unfix        boxrelax
+run 0
+WARNING: No fixes with time integration, atoms won't move (src/verlet.cpp:60)
+Per MPI rank memory allocation (min/avg/max) = 3.979 | 3.979 | 3.979 Mbytes
+   Step          Temp          PotEng         KinEng         TotEng         Press          Volume    
+     80002   0             -8025.9646      0             -8025.9646     -6.5702411e-05  23278.825    
+Loop time of 4.58e-07 on 1 procs for 0 steps with 2000 atoms
+
+873.4% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 4.58e-07   |            |       |100.00
+
+Nlocal:           2000 ave        2000 max        2000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:           5471 ave        5471 max        5471 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:         136000 ave      136000 max      136000 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 136000
+Ave neighs/atom = 68
+Neighbor list builds = 0
+Dangerous builds = 0
+
+# write_data always writes a Velocities section; keep only what comes before it
+write_data  perfect_relaxed_v.dat
+System init for write_data ...
+shell       """awk '/^Velocities/{exit} {print}' perfect_relaxed_v.dat > perfect_relaxed.dat"""
+shell       rm perfect_relaxed_v.dat
+Total wall time: 0:01:52
