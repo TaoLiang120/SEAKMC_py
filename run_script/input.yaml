@@ -394,6 +394,10 @@ spsearch:
         nproc: 1
         processors: False
         partition: False
+        # EnTol4Relax, FTol4Relax: etol and ftol of the LAMMPS minimize command for the local AV
+        # relaxation after SPS; they default to EnTol4Relax and FTol4Relax in force_evaluator.
+        EnTol4Relax: 0.0
+        FTol4Relax: 1.0e-5
         # ReuseNeighborList, Skin4ReuseNL and MaxDisp4ReuseNL (pylammps only): reuse the LAMMPS
         # neighbor list across small dimer steps instead of a full LAMMPS setup on every force call.
         # Forces and energies are unchanged; a force call is about 4x cheaper for the Fe vacancy.
