@@ -50,6 +50,9 @@ force_evaluator:
     NSteps4Relax: 10000
     EnTol4Relax: 0.0
     FTol4Relax: 1.0e-5
+    # Style4Relax: LAMMPS min_style for relaxations: fire (default), cg, sd, hftn or quickmin.
+    # With BoxRelax on, fire and quickmin fall back to cg (fix box/relax needs a line search).
+    Style4Relax: fire
     timestep: 0.002
     Relaxation:
        BoxRelax: False
@@ -398,6 +401,9 @@ spsearch:
         # relaxation after SPS; they default to EnTol4Relax and FTol4Relax in force_evaluator.
         EnTol4Relax: 0.0
         FTol4Relax: 1.0e-5
+        # Style4Relax: LAMMPS min_style for the local AV relaxation after SPS; it defaults to
+        # Style4Relax in force_evaluator.
+        Style4Relax: fire
         # ReuseNeighborList, Skin4ReuseNL and MaxDisp4ReuseNL (pylammps only): reuse the LAMMPS
         # neighbor list across small dimer steps instead of a full LAMMPS setup on every force call.
         # Forces and energies are unchanged; a force call is about 4x cheaper for the Fe vacancy.

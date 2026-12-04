@@ -371,6 +371,7 @@ class PyLammpsRunner(object):
             if self.sett.spsearch["FixTypes_dict"] is not None:
                 lines = get_fixtypes_lines(lines, self.sett.spsearch["FixTypes_dict"])
             lines.append("fix          freeze gfixed setforce 0.0 0.0 0.0")
+            lines.append("min_style    %s" % (self.sett.spsearch["force_evaluator"]["Style4Relax"]))
             lines.append("minimize     %g %g %d   %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             if self.sett.spsearch["LocalRelax"]["InitTemp4Opt"] > self.sett.spsearch["LocalRelax"]["TargetTemp4NVT"]:
                 t0 = self.sett.spsearch["LocalRelax"]["InitTemp4Opt"]
@@ -386,12 +387,17 @@ class PyLammpsRunner(object):
             Steps = self.sett.force_evaluator["NSteps4Relax"]
             EnTol = self.sett.force_evaluator["EnTol4Relax"]
             FTol = self.sett.force_evaluator["FTol4Relax"]
+            Style = self.sett.force_evaluator["Style4Relax"]
             if purpose == "OPT" or purpose == "RELAX":
-                if self.sett.force_evaluator["Relaxation"]["BoxRelax"]:
-                    lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
+                BoxRelax = self.sett.force_evaluator["Relaxation"]["BoxRelax"]
             else:
-                if self.sett.data["BoxRelax"]:
-                    lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
+                BoxRelax = self.sett.data["BoxRelax"]
+            if BoxRelax:
+                lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
+                # LAMMPS fix box/relax does not work with damped-dynamics minimizers
+                if Style in ("fire", "quickmin"):
+                    Style = "cg"
+            lines.append("min_style    %s" % (Style))
             lines.append("minimize  %g %g %d   %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))
             if (self.sett.force_evaluator["Relaxation"]["InitTemp4Opt"] >
                     self.sett.force_evaluator["Relaxation"]["TargetTemp4NVT"]):

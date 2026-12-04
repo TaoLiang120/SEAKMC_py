@@ -236,7 +236,7 @@ class Settings:
                             "Keys4ImportValue4RinputTDB": [["displacement equal", "displacement"]]}
         thisfeval = {"Bin": "pylammps", "Path2Bin": False, "Style": "pylammps", "nproc": "auto", "processors": False,
                      "partition": False, "Screen": False, "LogFile": False, "NSteps4Relax": 10000,
-                     "EnTol4Relax": 0.0, "FTol4Relax": 1e-5, "timestep": 0.002,
+                     "EnTol4Relax": 0.0, "FTol4Relax": 1e-5, "Style4Relax": "fire", "timestep": 0.002,
                      "Master_Slave4ReCal": False, "RinputOpt": False, "RinputMD0": False, "nproc4ReCal": "auto",
                      "ImportValue4RinputOpt": False, "Keys4ImportValue4RinputOpt": [["Timestep equal", "time_step"]],
                      "OutFileHeaders": [], "Relaxation": Relaxation, "TrialDisps2Basin": TrialDisps2Basin,
@@ -864,6 +864,14 @@ class Settings:
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
             raise ValueError(f"system: RandomSeed must be None or a non-negative integer, not {seed!r}")
         self.system["RandomSeed"] = seed
+
+        Styles4Relax = ("cg", "sd", "hftn", "quickmin", "fire")
+        for feval, name in ((self.force_evaluator, "force_evaluator"),
+                            (self.spsearch["force_evaluator"], "spsearch: force_evaluator")):
+            style = str(feval["Style4Relax"]).strip().lower()
+            if style not in Styles4Relax:
+                raise ValueError(f"{name}: Style4Relax must be one of {Styles4Relax}, not {feval['Style4Relax']!r}")
+            feval["Style4Relax"] = style
 
         if self.force_evaluator["Style"].upper() == "VASP":
             logstr = f"The binary file for VASP style is 'callvasp', which is a submission script!"
