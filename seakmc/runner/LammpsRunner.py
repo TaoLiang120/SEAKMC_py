@@ -388,8 +388,8 @@ class LammpsRunner(object):
                 BoxRelax = self.sett.data["BoxRelax"]
             if BoxRelax:
                 lines.append("fix fbox all box/relax iso 1.0 vmax 0.001")
-                # LAMMPS fix box/relax does not work with damped-dynamics minimizers
-                if Style in ("fire", "quickmin"):
+                # LAMMPS fix box/relax works only with cg and sd (fire, quickmin and hftn give an error)
+                if Style not in ("cg", "sd"):
                     Style = "cg"
             lines.append("min_style    %s" % (Style))
             lines.append("minimize  %g %g %d   %d" % (EnTol, FTol, max(100, int(Steps / 10)), Steps))

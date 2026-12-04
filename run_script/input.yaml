@@ -51,7 +51,7 @@ force_evaluator:
     EnTol4Relax: 0.0
     FTol4Relax: 1.0e-5
     # Style4Relax: LAMMPS min_style for relaxations: fire (default), cg, sd, hftn or quickmin.
-    # With BoxRelax on, fire and quickmin fall back to cg (fix box/relax needs a line search).
+    # With BoxRelax on, fire, quickmin and hftn fall back to cg (fix box/relax works only with cg and sd).
     Style4Relax: fire
     timestep: 0.002
     Relaxation:
